@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
         ],
       },
+      { source: '/experiencia/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
+  },
+  async rewrites() {
+    return [{ source: '/experiencia', destination: '/experiencia/index.html' }];
   },
   async redirects() {
     return [
