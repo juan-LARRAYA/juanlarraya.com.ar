@@ -36,6 +36,7 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
     let fg = '#fff';
     let raf = 0, visible = true, dead = false;
     const mouse = { x: -999, y: -999, on: false };
+    let lastX = -999, lastY = -999;
     let sweepStart = -1, sweepOn = !reduce;
 
     async function build() {
@@ -102,12 +103,12 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
         const dx = px[k] - mx, dy = py[k] - my, d = Math.hypot(dx, dy);
         if (d > R) continue;
         const f = Math.pow(1 - d / R, 1.4);
-        if (Math.random() > f * 0.9 + 0.03) continue;
+        if (Math.random() > f * 1.1 + 0.08) continue;
         activate(k);
         if (!inList[k]) continue;
         const nx = dx / (d || 1), ny = dy / (d || 1), rnd = 0.4 + Math.random();
-        vx[k] += nx * f * 5 * rnd + (Math.random() - 0.5) * f * 3;
-        vy[k] += ny * f * 3 * rnd + (Math.random() - 0.5) * f * 9;
+        vx[k] += nx * f * 6 * rnd + (Math.random() - 0.5) * f * 3;
+        vy[k] += ny * f * 4 * rnd + (Math.random() - 0.5) * f * 9;
       }
     }
 
@@ -115,8 +116,8 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
       let w = 0;
       for (let n = 0; n < list.length; n++) {
         const k = list[n];
-        vx[k] = vx[k] * 0.88 + (hx[k] - px[k]) * 0.009;
-        vy[k] = vy[k] * 0.88 + (hy[k] - py[k]) * 0.009;
+        vx[k] = vx[k] * 0.86 + (hx[k] - px[k]) * 0.016;
+        vy[k] = vy[k] * 0.86 + (hy[k] - py[k]) * 0.016;
         px[k] += vx[k]; py[k] += vy[k];
         if (Math.abs(hx[k] - px[k]) < 0.3 && Math.abs(hy[k] - py[k]) < 0.3 && Math.abs(vx[k]) + Math.abs(vy[k]) < 0.05) {
           px[k] = hx[k]; py[k] = hy[k]; vx[k] = vy[k] = 0; inList[k] = 0;
@@ -130,10 +131,17 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(base, 0, 0);
+      if (!list.length) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (const k of list) ctx.clearRect(hx[k] - 0.3, hy[k] - 0.3, CELL + 0.6, CELL + 0.6);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      for (const k of list) ctx.rect(hx[k] - 0.3, hy[k] - 0.3, CELL + 0.6, CELL + 0.6);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = fg;
-      for (const k of list) ctx.fillRect(px[k], py[k], CELL, CELL);
+      ctx.beginPath();
+      for (const k of list) ctx.rect(px[k], py[k], CELL, CELL);
+      ctx.fill();
     }
 
     function frame(now: number) {
@@ -148,7 +156,12 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
           m = { x: -R + (W + 2 * R) * e, y: H * (0.5 + 0.22 * Math.sin(t * 9)), on: true };
         } else if (t > 1) sweepOn = false;
       }
-      if (m.on) kick(m.x, m.y);
+      if (m.on) {
+        if (lastX < -900) { lastX = m.x; lastY = m.y; }
+        const dist = Math.hypot(m.x - lastX, m.y - lastY), steps = Math.min(8, Math.max(1, Math.ceil(dist / (R * 0.45))));
+        for (let n = 1; n <= steps; n++) kick(lastX + ((m.x - lastX) * n) / steps, lastY + ((m.y - lastY) * n) / steps);
+        lastX = m.x; lastY = m.y;
+      } else { lastX = -999; }
       if (list.length || m.on) { update(); draw(); }
     }
 

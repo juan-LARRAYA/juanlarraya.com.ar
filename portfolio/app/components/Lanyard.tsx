@@ -26,7 +26,7 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
     logo.src = '/images/logo-final-v2.png';
 
     let W = 0, H = 0, dpr = 1;
-    let strapLen = 0, cw = 0, ch = 0;
+    let strapLen = 0, cw = 0, ch = 0, dropH = 0, homeX = 0;
     let strap: P[] = [], card: P[] = [], cons: C[] = [];
     let anchor: P = { x: 0, y: 0, px: 0, py: 0, pin: true };
     let dropT = 0;
@@ -63,7 +63,13 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
         const ddx = (ptr.x - drag.dx - mx) * 0.3, ddy = (ptr.y - drag.dy - my) * 0.3;
         for (const p of card) { p.x += ddx; p.y += ddy; }
       }
+      // paredes: la credencial nunca sale del lienzo (ni arrastrándola)
+      const wall = () => {
+        for (const p of card) { p.x = Math.min(W - 6, Math.max(6, p.x)); p.y = Math.min(H - 6, p.y); }
+        for (const p of strap) if (!p.pin) { p.x = Math.min(W - 6, Math.max(6, p.x)); }
+      };
       for (let it = 0; it < 14; it++) {
+        wall();
         for (const c of cons) {
           const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y;
           const d = Math.hypot(dx, dy) || 0.0001, diff = (d - c.len) / d;
@@ -81,9 +87,11 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
       W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-      cw = Math.min(250, W * 0.62); ch = cw * 1.45;
-      strapLen = Math.max(110, H - ch - 70);
-      const seg = strapLen / N, cx = W / 2, off = reduce ? 0 : -(H + 40);
+      cw = compact ? 190 : Math.min(250, W * 0.62); ch = cw * 1.45;
+      strapLen = compact ? 250 : Math.max(110, H - ch - 70);
+      dropH = strapLen + ch + 80;
+      const seg = strapLen / N, cx = compact ? W - Math.min(190, W * 0.15) : W / 2, off = reduce ? 0 : -dropH;
+      homeX = cx;
       cons = [];
       anchor = mk(cx, off, true);
       strap = [anchor];
@@ -105,8 +113,8 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
       // baja con rebote (easeOutBack) y un latigazo lateral
       const c1 = 1.9, c3 = c1 + 1;
       const e = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
-      anchor.y = -(H + 40) * (1 - e);
-      anchor.x = W / 2 + Math.sin(u * 7) * 70 * (1 - u);
+      anchor.y = -dropH * (1 - e);
+      anchor.x = homeX + Math.sin(u * 7) * 70 * (1 - u);
     }
 
     function wrapText(txt: string, x: number, y: number, maxW: number, lh: number) {
@@ -222,23 +230,38 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
     }
 
     // interacción: arrastrar la tarjeta
-    const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: Math.min(W, Math.max(0, e.clientX - r.left)), y: Math.min(H, Math.max(0, e.clientY - r.top)) }; };
     const overCard = (p: { x: number; y: number }) => {
       const mx = (card[0].x + card[2].x) / 2, my = (card[0].y + card[2].y) / 2;
-      return Math.abs(p.x - mx) < cw / 2 && Math.abs(p.y - my) < ch / 2;
+      return Math.abs(p.x - mx) < cw / 2 + 6 && Math.abs(p.y - my) < ch / 2 + 6;
     };
-    const down = (e: PointerEvent) => {
-      const p = local(e); if (!overCard(p)) return;
+    const target: EventTarget = compact ? window : canvas;
+    let justDragged = 0;
+    const down = (e: Event) => {
+      const pe = e as PointerEvent;
+      if (!visible || card.length < 4) return;
+      const p = local(pe); if (!overCard(p)) return;
       const mx = (card[0].x + card[2].x) / 2, my = (card[0].y + card[2].y) / 2;
       drag = { dx: p.x - mx, dy: p.y - my }; ptr = p;
-      canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+      if (!compact) canvas.setPointerCapture(pe.pointerId);
+      document.documentElement.style.cursor = 'grabbing'; document.body.style.userSelect = 'none';
+      pe.preventDefault();
     };
-    const move = (e: PointerEvent) => { const p = local(e); ptr = p; if (!drag) canvas.style.cursor = overCard(p) ? 'grab' : 'default'; };
-    const up = () => { drag = null; canvas.style.cursor = 'default'; };
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
+    const move = (e: Event) => {
+      const p = local(e as PointerEvent); ptr = p;
+      if (!drag) document.documentElement.style.cursor = visible && card.length > 3 && overCard(p) ? 'grab' : '';
+    };
+    const up = () => {
+      if (drag) justDragged = performance.now();
+      drag = null; document.documentElement.style.cursor = ''; document.body.style.userSelect = '';
+    };
+    // soltar la tarjeta encima del botón no debe disparar su enlace
+    const swallowClick = (e: Event) => { if (performance.now() - justDragged < 250) { e.preventDefault(); e.stopPropagation(); } };
+    target.addEventListener('pointerdown', down);
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', up);
+    target.addEventListener('pointercancel', up);
+    window.addEventListener('click', swallowClick, true);
 
     build(); readColors();
     const ro = new ResizeObserver(() => { const r = wrapEl.getBoundingClientRect(); if (Math.abs(r.width - W) > 1) build(); });
@@ -248,14 +271,16 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
+      target.removeEventListener('pointerdown', down); target.removeEventListener('pointermove', move);
+      target.removeEventListener('pointerup', up); target.removeEventListener('pointercancel', up);
+      window.removeEventListener('click', swallowClick, true);
+      document.documentElement.style.cursor = ''; document.body.style.userSelect = '';
     };
   }, []);
 
   return (
-    <div ref={wrap} style={{ position: 'relative', width: '100%', height: compact ? 440 : 'min(720px, 92vh)', minHeight: compact ? 0 : 560, overflow: 'hidden' }}>
-      <canvas ref={cv} style={{ display: 'block', touchAction: 'pan-y' }} aria-hidden="true" />
+    <div ref={wrap} style={{ position: 'relative', width: '100%', height: compact ? '100%' : 'min(720px, 92vh)', minHeight: compact ? 0 : 560 }}>
+      <canvas ref={cv} style={{ display: 'block', touchAction: 'pan-y', pointerEvents: compact ? 'none' : 'auto' }} aria-hidden="true" />
     </div>
   );
 }
