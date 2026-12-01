@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import ExperimentalCursor from "./components/Cursor/ExperimentalCursor";
+import { Geist, Geist_Mono } from "next/font/google";
 import { LangProvider } from "@/lib/i18n/LangContext";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   icons: {
@@ -42,10 +45,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className={`antialiased ${mono.variable} ${sans.variable}`}>
         <script dangerouslySetInnerHTML={{ __html: `(function(){var o=localStorage.getItem('theme-override');var t=o||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();` }} />
         <LangProvider>
-          <ExperimentalCursor />
           {children}
         </LangProvider>
         <Analytics />

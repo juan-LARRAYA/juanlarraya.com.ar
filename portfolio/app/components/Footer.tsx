@@ -71,14 +71,10 @@ function ThemeToggle() {
 
 export default function Footer() {
   return (
-    <footer className="pt-20 pb-12 px-8 border-t" style={{ borderColor: 'var(--border-color)' }}>
-      <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.2rem' , marginBottom: '0.1rem'  }}>
-          <p className="text-xs font-mono" style={{ color: 'var(--accent-muted)' }}>© 2025 Juan Cruz Larraya</p>
-          <ThemeToggle />
-        </div>
-
-        <p className="text-xs font-mono" style={{ color: 'var(--accent-muted)', marginBottom: '0.5rem' }}>Next.js · TypeScript · Tailwind · Framer Motion · GSAP</p>
+    <footer style={{ borderTop: '1px solid var(--border-color)', height: '8rem' }}>
+      <div className="col" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <ThemeToggle />
+        <span className="muted">© {new Date().getFullYear()}</span>
       </div>
     </footer>
   );
