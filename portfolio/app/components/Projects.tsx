@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLang } from '@/lib/i18n/LangContext';
 
@@ -20,6 +20,7 @@ interface ProjectItem {
 
 function LazyAutoVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -41,17 +42,39 @@ function LazyAutoVideo({ src, poster, label }: { src: string; poster: string; la
     return () => io.disconnect();
   }, []);
 
+  function toggleMute(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    const el = ref.current;
+    if (!el) return;
+    const next = !muted;
+    el.muted = next;
+    setMuted(next);
+    if (!next) el.play().catch(() => {});
+  }
+
   return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      loop
-      muted
-      playsInline
-      preload="none"
-      aria-label={label}
-    />
+    <div className="proj-video-wrap">
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        loop
+        muted={muted}
+        playsInline
+        preload="none"
+        aria-label={label}
+      />
+      <button
+        type="button"
+        className="proj-audio-btn"
+        onClick={toggleMute}
+        aria-label={muted ? 'Activar audio' : 'Silenciar audio'}
+        aria-pressed={!muted}
+      >
+        {muted ? 'audio off' : 'audio on'}
+      </button>
+    </div>
   );
 }
 
@@ -78,8 +101,8 @@ export default function Projects() {
       desc: t.projects.geminiVoice,
       href: 'https://github.com/juan-LARRAYA/omarchy-gemini-voice',
       image: '/images/projects/gemini-voice-opt.webp',
-      width: 1200,
-      height: 675,
+      width: 1280,
+      height: 720,
       video: '/videos/projects/gemini-voice-demo.mp4',
       frame: 'video',
       imgPosition: 'center',
@@ -91,8 +114,8 @@ export default function Projects() {
       desc: t.projects.linda,
       href: 'https://github.com/OwnerOfJK/linda',
       image: '/images/projects/linda-opt.webp',
-      width: 640,
-      height: 1138,
+      width: 832,
+      height: 1480,
       frame: 'mobile',
       imgPosition: 'center',
     },
@@ -115,8 +138,8 @@ export default function Projects() {
       desc: t.projects.senseLora,
       href: 'https://github.com/juan-LARRAYA/SenseLora-4G-Gateway',
       image: '/images/projects/senselora-hd.webp',
-      width: 1280,
-      height: 800,
+      width: 2148,
+      height: 1342,
       frame: 'wide',
       imgPosition: 'center',
     },
@@ -127,8 +150,8 @@ export default function Projects() {
       desc: t.projects.votacion,
       href: 'https://votacion.juanlarraya.com.ar',
       image: '/images/projects/votacion-opt.webp',
-      width: 1200,
-      height: 759,
+      width: 2940,
+      height: 1860,
       frame: 'wide',
       imgPosition: 'top',
     },
@@ -139,8 +162,8 @@ export default function Projects() {
       desc: t.projects.centralMap,
       href: 'https://centralmap.juanlarraya.com.ar',
       image: '/images/projects/centralmap-opt.webp',
-      width: 1200,
-      height: 1045,
+      width: 2102,
+      height: 1832,
       frame: 'wide',
       imgPosition: 'top',
     },
