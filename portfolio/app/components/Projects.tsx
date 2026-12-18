@@ -4,102 +4,216 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useLang } from '@/lib/i18n/LangContext';
 
-export default function Projects() {
-  const { t } = useLang();
-  const box = useRef<HTMLDivElement>(null);
-  const imgs = useRef<(HTMLImageElement | null)[]>([]);
-  const state = useRef({ tx: 0, ty: 0, x: 0, y: 0, shown: false, raf: 0, active: -1 });
+interface ProjectItem {
+  name: string;
+  year: string;
+  tag: string;
+  desc: string;
+  href: string;
+  image: string;
+  width: number;
+  height: number;
+  video?: string;
+  frame?: 'wide' | 'video' | 'mobile';
+  imgPosition?: string;
+}
 
-  const items = [
-    { name: 'Servicios Web', tag: 'Linux · Widget', desc: t.projects.serviciosWeb, thumb: 'servicios-web' },
-    { name: 'Omarchy Docker', tag: 'Linux · Widget', desc: t.projects.omarchyDocker, href: 'https://github.com/juan-LARRAYA/omarchy-docker', thumb: 'omarchy-docker' },
-    { name: 'BT Parking', tag: 'Mobile · Bluetooth', desc: t.projects.btParking, href: 'https://github.com/juan-LARRAYA/bt-parking', thumb: 'bt-parking' },
-    { name: 'Binexa', tag: 'Web', desc: t.projects.binexa, href: 'https://binexa.juanlarraya.com.ar', thumb: 'binexa' },
-    { name: 'Linda', tag: 'Web3 · Mobile', desc: t.projects.linda, href: 'https://github.com/OwnerOfJK/linda', thumb: 'linda' },
-    { name: 'openVision', tag: 'IA · Computer Vision', desc: t.projects.openVision, href: 'https://vision.juanlarraya.com.ar', thumb: 'openvision' },
-    { name: 'Votación Barrial', tag: 'Web', desc: t.projects.votacion, href: 'https://votacion.juanlarraya.com.ar', thumb: 'votacion' },
-    { name: 'CentralMap', tag: 'Web', desc: t.projects.centralMap, href: 'https://centralmap.juanlarraya.com.ar', thumb: 'centralmap' },
-    { name: 'TPP CubeSat', tag: 'Hardware · Embebido', desc: t.projects.tpp, href: 'https://github.com/juan-LARRAYA/TPP', thumb: 'tpp' },
-  ];
+function LazyAutoVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
 
-  // La vista previa sigue al cursor con una interpolación corta (sin springs) y
-  // todas las miniaturas ya están cargadas en el DOM: mostrarlas es solo cambiar opacidad.
   useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return;
-    const s = state.current;
-    const tick = () => {
-      s.x += (s.tx - s.x) * 0.38; s.y += (s.ty - s.y) * 0.38;
-      if (box.current) box.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
-      if (Math.abs(s.tx - s.x) > 0.3 || Math.abs(s.ty - s.y) > 0.3) s.raf = requestAnimationFrame(tick); else s.raf = 0;
-    };
-    const move = (e: MouseEvent) => {
-      s.tx = e.clientX + 28; s.ty = e.clientY - 90;
-      if (!s.shown) { s.x = s.tx; s.y = s.ty; }
-      if (!s.raf) s.raf = requestAnimationFrame(tick);
-    };
-    window.addEventListener('mousemove', move, { passive: true });
-    return () => { window.removeEventListener('mousemove', move); cancelAnimationFrame(s.raf); };
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (el.preload === 'none') el.preload = 'metadata';
+          el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: '150px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
-  function show(i: number, e: React.MouseEvent) {
-    const s = state.current;
-    s.tx = s.x = e.clientX + 28; s.ty = s.y = e.clientY - 90;
-    if (box.current) { box.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`; box.current.style.opacity = '1'; }
-    imgs.current.forEach((el, k) => { if (el) el.style.opacity = k === i ? '1' : '0'; });
-    s.shown = true; s.active = i;
-  }
-  function hide() {
-    state.current.shown = false;
-    if (box.current) box.current.style.opacity = '0';
-  }
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      loop
+      muted
+      playsInline
+      preload="none"
+      aria-label={label}
+    />
+  );
+}
+
+export default function Projects() {
+  const { t } = useLang();
+
+  const items: ProjectItem[] = [
+    {
+      name: '1U CubeSat EPS',
+      year: '2025',
+      tag: 'Hardware · STM32 · PCB',
+      desc: t.projects.tpp,
+      href: 'https://github.com/juan-LARRAYA/TPP',
+      image: '/images/projects/tpp-opt.webp',
+      width: 1082,
+      height: 765,
+      frame: 'wide',
+      imgPosition: 'center',
+    },
+    {
+      name: 'Gemini Voice',
+      year: '2026',
+      tag: 'AI · Linux · Voice & Vision',
+      desc: t.projects.geminiVoice,
+      href: 'https://github.com/juan-LARRAYA/omarchy-gemini-voice',
+      image: '/images/projects/gemini-voice-opt.webp',
+      width: 1200,
+      height: 675,
+      video: '/videos/projects/gemini-voice-demo.mp4',
+      frame: 'video',
+      imgPosition: 'center',
+    },
+    {
+      name: 'Linda',
+      year: '2025',
+      tag: 'ETHGlobal 2nd · Web3 · Mobile',
+      desc: t.projects.linda,
+      href: 'https://github.com/OwnerOfJK/linda',
+      image: '/images/projects/linda-opt.webp',
+      width: 640,
+      height: 1138,
+      frame: 'mobile',
+      imgPosition: 'center',
+    },
+    {
+      name: 'Robo-Mate',
+      year: '2025',
+      tag: 'Robotics · ESP32 · Vision',
+      desc: t.projects.roboMate,
+      href: 'https://github.com/juan-LARRAYA/robo-mate',
+      image: '/images/projects/robo-mate.webp',
+      width: 1344,
+      height: 756,
+      frame: 'wide',
+      imgPosition: 'center',
+    },
+    {
+      name: 'SenseLora 4G Gateway',
+      year: '2025',
+      tag: 'Embedded · STM32 · LoRa / 4G',
+      desc: t.projects.senseLora,
+      href: 'https://github.com/juan-LARRAYA/SenseLora-4G-Gateway',
+      image: '/images/projects/senselora-hd.webp',
+      width: 1280,
+      height: 800,
+      frame: 'wide',
+      imgPosition: 'center',
+    },
+    {
+      name: 'Votación Barrial',
+      year: '2024',
+      tag: 'Web · Blockchain · NFC',
+      desc: t.projects.votacion,
+      href: 'https://votacion.juanlarraya.com.ar',
+      image: '/images/projects/votacion-opt.webp',
+      width: 1200,
+      height: 759,
+      frame: 'wide',
+      imgPosition: 'top',
+    },
+    {
+      name: 'CentralMap',
+      year: '2024',
+      tag: 'Web',
+      desc: t.projects.centralMap,
+      href: 'https://centralmap.juanlarraya.com.ar',
+      image: '/images/projects/centralmap-opt.webp',
+      width: 1200,
+      height: 1045,
+      frame: 'wide',
+      imgPosition: 'top',
+    },
+  ];
 
   return (
     <section id="proyectos" className="col" style={{ paddingTop: '6rem', paddingBottom: '4rem' }}>
-      <h2 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '1.5rem' }}>{t.projects.heading.replace('.', '')}</h2>
-      <ul style={{ listStyle: 'none', borderBottom: '1px solid var(--border-color)' }}>
-        {items.map((p, i) => {
+      <h2 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '2rem' }}>
+        {t.projects.heading.replace('.', '')}
+      </h2>
+
+      <ul className="proj-showcase-list">
+        {items.map((p) => {
           const external = Boolean(p.href?.startsWith('http'));
           return (
             <motion.li
               key={p.name}
-              initial={{ opacity: 0, y: 12 }}
+              className="proj-showcase-item"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-              transition={{ duration: 0.5, delay: (i % 3) * 0.05, ease: 'easeOut' }}
+              viewport={{ once: true, margin: '0px 0px -6% 0px' }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
             >
               <a
-                className="proj-row"
+                className="proj-showcase-link"
                 href={p.href}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
-                onMouseEnter={(e) => show(i, e)}
-                onMouseLeave={hide}
               >
-                <span className="proj-name">{p.name}</span>
-                <span className="proj-tag muted">{p.tag}</span>
-                <span className="proj-desc muted">{p.desc}</span>
+                <div className="proj-showcase-header">
+                  <div className="proj-showcase-title-row">
+                    <span className="proj-name">{p.name}</span>
+                    <span className="proj-tag muted">{p.tag}</span>
+                  </div>
+                  <p className="proj-showcase-meta">
+                    <span className="muted">{p.year} — </span>
+                    <span>{p.desc}</span>
+                  </p>
+                </div>
+
+                <div className={`proj-media-frame proj-media-${p.frame || 'wide'}`}>
+                  {p.video ? (
+                    <LazyAutoVideo src={p.video} poster={p.image} label={p.name} />
+                  ) : p.frame === 'mobile' ? (
+                    <div className="proj-mobile-shell">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        width={p.width}
+                        height={p.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      width={p.width}
+                      height={p.height}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: p.imgPosition || 'center' }}
+                    />
+                  )}
+                </div>
               </a>
             </motion.li>
           );
         })}
       </ul>
-
-      {/* vista previa: miniaturas livianas, precargadas */}
-      <div ref={box} aria-hidden="true" className="proj-preview">
-        {items.map((p, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={p.thumb}
-            ref={(el) => { imgs.current[i] = el; }}
-            src={`/images/projects/thumbs/${p.thumb}.webp`}
-            alt=""
-            width={280}
-            height={175}
-            decoding="async"
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', opacity: 0 }}
-          />
-        ))}
-      </div>
     </section>
   );
 }
