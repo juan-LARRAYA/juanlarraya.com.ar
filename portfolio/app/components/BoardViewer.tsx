@@ -64,7 +64,7 @@ export default function BoardViewer({ model, poster, name, width, height }: Boar
   const labels = t.projects.viewer;
 
   return (
-    <div className="board-viewer">
+    <div className={status === 'ready' ? 'board-viewer is-3d' : 'board-viewer'}>
       {status !== 'ready' && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={poster} alt={name} width={width} height={height} loading="lazy" decoding="async" />
@@ -75,12 +75,12 @@ export default function BoardViewer({ model, poster, name, width, height }: Boar
           alt: `${name} — ${labels.alt}`,
           'camera-controls': '',
           'touch-action': 'pan-y',
-          'camera-orbit': '-25deg 42deg 96%',
+          'camera-orbit': '-25deg 42deg 88%',
           'min-camera-orbit': 'auto 0deg 25%',
           'max-camera-orbit': 'auto 180deg 160%',
-          'environment-image': 'neutral',
+          'environment-image': 'legacy',
           'shadow-intensity': '0',
-          exposure: '1.1',
+          'tone-mapping': 'none',
           'interaction-prompt': 'none',
         })}
       {status === 'ready' && <span className="board-viewer-hint">{labels.hint}</span>}
