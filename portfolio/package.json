@@ -13,6 +13,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@supabase/supabase-js": "^2.98.0",
     "@types/node": "^25.0.3",
     "@types/react": "^19.2.7",
@@ -24,6 +25,7 @@
     "next": "^16.1.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "three": "^0.183.2",
     "typescript": "^5.9.3"
   },
   "devDependencies": {

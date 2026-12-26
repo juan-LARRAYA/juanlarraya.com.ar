@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLang } from '@/lib/i18n/LangContext';
+import BoardViewer from './BoardViewer';
 
 interface ProjectItem {
   name: string;
@@ -14,6 +15,7 @@ interface ProjectItem {
   width: number;
   height: number;
   video?: string;
+  model?: string;
   frame?: 'wide' | 'video' | 'mobile';
   imgPosition?: string;
 }
@@ -89,6 +91,7 @@ export default function Projects() {
       desc: t.projects.tpp,
       href: 'https://github.com/juan-LARRAYA/TPP',
       image: '/images/projects/tpp-opt.webp?v=2',
+      model: '/models/cubesat-eps.glb',
       width: 1082,
       height: 765,
       frame: 'wide',
@@ -204,7 +207,7 @@ export default function Projects() {
                   </p>
                 </div>
 
-                <div className={`proj-media-frame proj-media-${p.frame || 'wide'}`}>
+                {!p.model && <div className={`proj-media-frame proj-media-${p.frame || 'wide'}`}>
                   {p.video ? (
                     <LazyAutoVideo src={p.video} poster={p.image} label={p.name} />
                   ) : p.frame === 'mobile' ? (
@@ -231,8 +234,14 @@ export default function Projects() {
                       style={{ objectPosition: p.imgPosition || 'center' }}
                     />
                   )}
-                </div>
+                </div>}
               </a>
+              {/* Fuera del enlace: girar la placa no debe navegar a GitHub */}
+              {p.model && (
+                <div className={`proj-media-frame proj-media-${p.frame || 'wide'}`}>
+                  <BoardViewer model={p.model} poster={p.image} name={p.name} width={p.width} height={p.height} />
+                </div>
+              )}
             </motion.li>
           );
         })}

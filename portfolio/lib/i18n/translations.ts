@@ -30,6 +30,14 @@ export const translations = {
       senseLora: 'Firmware embebido en STM32 y prototipo de gateway LoRa + 4G para telemetría de ubicación y estado de ganado en entornos rurales.',
       votacion: 'Sistema de votación de presupuesto participativo para votar con tu NFC de ciudadano usando la blockchain, con resultados en tiempo real.',
       centralMap: 'Calcula el centro geográfico entre múltiples direcciones y lo visualiza en un mapa interactivo.',
+      viewer: {
+        open: 'Ver en 3D',
+        close: 'Ver foto',
+        loading: 'Cargando',
+        error: 'Reintentar 3D',
+        hint: 'Arrastrá para girar',
+        alt: 'modelo 3D de la placa',
+      },
     },
     contact: {
       heading: '¿Hablamos?',
@@ -73,6 +81,14 @@ export const translations = {
       senseLora: 'STM32 embedded firmware and LoRa + 4G gateway prototype for rural cattle location and condition telemetry.',
       votacion: 'Participatory budgeting voting system using citizen NFC verification on the blockchain, with real-time results.',
       centralMap: 'Calculates the geographic center between multiple addresses and visualizes it on an interactive map.',
+      viewer: {
+        open: 'View in 3D',
+        close: 'View photo',
+        loading: 'Loading',
+        error: 'Retry 3D',
+        hint: 'Drag to rotate',
+        alt: '3D model of the board',
+      },
     },
     contact: {
       heading: "Let's talk?",
