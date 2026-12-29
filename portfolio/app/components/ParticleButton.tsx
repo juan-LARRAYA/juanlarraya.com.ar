@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 
 const MAX_CELLS = 18000; // tope de celdas muestreadas: menos partículas = más fluido
-const MAX_ACTIVE = 4500; // tope de partículas moviéndose a la vez
 
 function parseColor(ctx: CanvasRenderingContext2D, css: string): [number, number, number] {
   const c = document.createElement('canvas'); c.width = c.height = 1;
@@ -92,7 +91,8 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
       draw();
     }
 
-    function activate(k: number) { if (!inList[k] && list.length < MAX_ACTIVE) { inList[k] = 1; list.push(k); } }
+    // Sin tope propio (ya limita MAX_CELLS): si se corta antes, queda un bloque sólido sin dispersar en medio del barrido.
+    function activate(k: number) { if (!inList[k]) { inList[k] = 1; list.push(k); } }
 
     function kick(mx: number, my: number) {
       const c0 = Math.max(0, Math.floor((mx - R) / CELL)), c1 = Math.min(cols - 1, Math.floor((mx + R) / CELL));
@@ -105,7 +105,6 @@ export default function ParticleButton({ label, href, ariaLabel }: { label: stri
         const f = Math.pow(1 - d / R, 1.4);
         if (Math.random() > f * 1.1 + 0.08) continue;
         activate(k);
-        if (!inList[k]) continue;
         const nx = dx / (d || 1), ny = dy / (d || 1), rnd = 0.4 + Math.random();
         vx[k] += nx * f * 6 * rnd + (Math.random() - 0.5) * f * 3;
         vy[k] += ny * f * 4 * rnd + (Math.random() - 0.5) * f * 9;
