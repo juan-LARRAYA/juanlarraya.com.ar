@@ -117,14 +117,30 @@ function Slider({
   color: string;
   onChange: (v: number) => void;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const valueOnFocus = useRef(value);
+
   return (
     <div style={{ marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <span style={{ color, fontFamily: 'monospace', fontSize: 14, fontWeight: 700 }}>{label}</span>
         <input
           type="number"
-          value={value}
-          onChange={e => onChange(parseFloat(e.target.value) || 0)}
+          value={draft ?? String(value)}
+          onFocus={() => { valueOnFocus.current = value; setDraft(String(value)); }}
+          onChange={e => {
+            const next = e.target.value;
+            setDraft(next);
+            const parsed = parseFloat(next);
+            if (next !== '' && Number.isFinite(parsed) && parsed >= min && parsed <= max) onChange(parsed);
+          }}
+          onBlur={() => {
+            const parsed = parseFloat(draft ?? '');
+            const next = draft !== null && draft !== '' && Number.isFinite(parsed) ? clamp(parsed, min, max) : valueOnFocus.current;
+            setDraft(null);
+            onChange(next);
+          }}
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
           style={{
             width: 72, textAlign: 'right', padding: '4px 8px',
             background: C.bg, border: `1px solid ${color}`,
