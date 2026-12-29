@@ -1,0 +1,25 @@
+# Juan Cruz Larraya
+
+> Ingeniero electrónico (FIUBA) de Buenos Aires, Argentina. Desarrolla software para automatización industrial e IIoT, y también hardware, firmware y aplicaciones web. / Electronic engineer from Buenos Aires working on industrial automation, IIoT, embedded systems and web software.
+
+## Páginas
+
+- [Inicio](https://www.juanlarraya.com.ar/): presentación, proyectos y contacto
+- [CV en español (PDF)](https://www.juanlarraya.com.ar/cv/Juan%20Cruz%20Larraya%20CV-ES.pdf)
+- [CV in English (PDF)](https://www.juanlarraya.com.ar/cv/Juan%20Cruz%20Larraya%20CV.pdf)
+- [Simulador PID](https://www.juanlarraya.com.ar/tools/pid): lazo de control interactivo
+
+## Proyectos
+
+- [1U CubeSat EPS](https://github.com/juan-LARRAYA/TPP): sistema de potencia para CubeSat, PCB en KiCad, MPPT solar, BMS y firmware STM32
+- [Gemini Voice](https://github.com/juan-LARRAYA/omarchy-gemini-voice): asistente de escritorio con voz y visión en tiempo real para Omarchy Linux
+- [Linda](https://github.com/OwnerOfJK/linda): ubicación en tiempo real con privacidad; 2.º puesto en ETHGlobal Buenos Aires
+- [Robo-Mate](https://github.com/juan-LARRAYA/robo-mate): robot móvil con ESP32 y visión por computadora
+- [SenseLora 4G Gateway](https://github.com/juan-LARRAYA/SenseLora-4G-Gateway): telemetría de ganado con STM32, LoRa y 4G
+- [Votación Barrial](https://votacion.juanlarraya.com.ar): presupuesto participativo con NFC y blockchain
+- [CentralMap](https://centralmap.juanlarraya.com.ar): centro geográfico entre varias direcciones
+
+## Perfiles
+
+- [LinkedIn](https://www.linkedin.com/in/juan-cruz-larraya)
+- [GitHub](https://github.com/juan-LARRAYA)

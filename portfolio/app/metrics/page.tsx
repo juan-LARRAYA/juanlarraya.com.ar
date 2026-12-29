@@ -3,6 +3,8 @@ import { cookies } from 'next/headers';
 import crypto from 'crypto';
 import LoginForm from './LoginForm';
 
+export const metadata = { title: 'Métricas', robots: { index: false, follow: false } };
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Visit {

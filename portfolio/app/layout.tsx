@@ -21,22 +21,14 @@ export const metadata: Metadata = {
       { rel: 'manifest', url: '/favicon/site.webmanifest' },
     ],
   },
-  title: "Juan Cruz Larraya - developer",
-  description: "Ingeniero Electrónico (FIUBA). Automatización industrial, desarrollo web y herramientas interactivas de electrónica y programación.",
-  keywords: ["ingeniería electrónica", "automatización", "herramientas online", "conversor binario", "PLC", "FIUBA", "portfolio"],
-  authors: [{ name: "Juan Cruz Larraya" }],
-  metadataBase: new URL("https://juanlarraya.com.ar"),
-  openGraph: {
-    title: "Juan Cruz Larraya — Ingeniería & Herramientas",
-    description: "Ingeniero Electrónico. Herramientas interactivas para electrónica y programación industrial.",
-    type: "website",
-    url: "https://juanlarraya.com.ar",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Juan Cruz Larraya — Ingeniería & Herramientas",
-    description: "Ingeniero Electrónico. Herramientas interactivas para electrónica y programación industrial.",
-  },
+  title: "Juan Cruz Larraya — Ingeniero electrónico, automatización e IIoT",
+  description: "Ingeniero electrónico (FIUBA) de Buenos Aires. Automatización industrial, IIoT, hardware, firmware y desarrollo web. Proyectos y CV.",
+  authors: [{ name: "Juan Cruz Larraya", url: "https://www.juanlarraya.com.ar" }],
+  metadataBase: new URL("https://www.juanlarraya.com.ar"),
+  // «./» se resuelve contra la ruta de cada página. El título y la descripción sociales salen de los de la página.
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", url: "./", siteName: "Juan Cruz Larraya", locale: "es_AR", alternateLocale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

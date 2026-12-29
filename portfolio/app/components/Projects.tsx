@@ -198,7 +198,7 @@ export default function Projects() {
               >
                 <div className="proj-showcase-header">
                   <div className="proj-showcase-title-row">
-                    <span className="proj-name">{p.name}</span>
+                    <h3 className="proj-name">{p.name}</h3>
                     <span className="proj-tag muted">{p.tag}</span>
                   </div>
                   <p className="proj-showcase-meta">

@@ -29,6 +29,10 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     setLangState(detectLang());
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   function setLang(l: Lang) {
     setLangState(l);
     localStorage.setItem('lang', l);
