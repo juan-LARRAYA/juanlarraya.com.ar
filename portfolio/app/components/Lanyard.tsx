@@ -23,7 +23,7 @@ export default function Lanyard({ compact = false }: { compact?: boolean }) {
     const ctx = canvas.getContext('2d')!;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const logo = new Image();
-    logo.src = '/images/logo-final-v2.png';
+    logo.src = '/images/logo-final-256.webp';
 
     let W = 0, H = 0, dpr = 1;
     let strapLen = 0, cw = 0, ch = 0, dropH = 0, homeX = 0;
