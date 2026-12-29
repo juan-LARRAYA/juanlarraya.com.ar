@@ -202,16 +202,16 @@
 
 ```bash
 # Desarrollo
-npm run dev
+bun run dev
 
 # Build de producción
-npm run build
+bun run build
 
 # Ejecutar producción
-npm start
+bun run start
 
 # Linting
-npm run lint
+bun run lint
 ```
 
 ---

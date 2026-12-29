@@ -5,13 +5,13 @@
 ### 1. Instalar Dependencias (si es necesario)
 
 ```bash
-npm install
+bun install
 ```
 
 ### 2. Iniciar Servidor de Desarrollo
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ### 3. Abrir en el Navegador
@@ -112,10 +112,10 @@ portfolio-experimental/
 
 ```bash
 # Crear build optimizado
-npm run build
+bun run build
 
 # Ejecutar build
-npm start
+bun run start
 ```
 
 ---
@@ -148,7 +148,7 @@ vercel
 - Asegúrate de que `gsap.registerPlugin(Draggable)` se ejecute en cliente
 
 ### Build falla
-- Ejecuta `npm install` de nuevo
+- Ejecuta `bun install` de nuevo
 - Verifica que tengas Node.js 18+ instalado
 - Elimina `.next` y `node_modules`, luego reinstala
 
