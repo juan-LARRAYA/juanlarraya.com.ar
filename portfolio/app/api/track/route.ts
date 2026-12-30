@@ -2,11 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { clientIp, rateLimit } from '@/lib/rateLimit';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
 function parseUserAgent(ua: string) {
   let browser = 'Unknown';
   let os = 'Unknown';
@@ -69,6 +64,11 @@ export async function POST(req: NextRequest) {
     // Vercel provides these headers automatically in production
     const country = req.headers.get('x-vercel-ip-country') || null;
 
+    // Created per request: at module level a missing env var (Vercel previews) breaks `next build`.
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
     const { error } = await supabase.from('visits').insert({
       browser,
       os,
